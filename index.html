@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Weather App</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: Arial, sans-serif;
+      height: 100vh;
+      background: #1a1a2e;
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      overflow: hidden;
+      transition: background-image 1s ease-in-out;
+      background-size: cover;
+      background-position: center;
+      position: relative;
+    }
+
+    /* Glowing particles */
+    .particle {
+      position: absolute;
+      bottom: -50px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.3);
+      animation: floatUp linear infinite;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(0.5); opacity: 0; }
+      50% { opacity: 1; }
+      100% { transform: translateY(-110vh) scale(1); opacity: 0; }
+    }
+
+    .container {
+      background: rgba(0, 0, 0, 0.55);
+      padding: 20px;
+      border-radius: 12px;
+      text-align: center;
+      max-width: 400px;
+      width: 100%;
+      z-index: 1;
+    }
+
+    .title { font-size: 28px; margin-bottom: 10px; }
+    .muted { font-size: 14px; color: #bbb; margin-bottom: 20px; }
+    .input { padding: 10px; width: 70%; border-radius: 6px; border: none; }
+    .btn { padding: 10px 16px; margin-left: 6px; border: none; border-radius: 6px; cursor: pointer; background: #0077ff; color: white; font-weight: bold; }
+    .btn:hover { background: #005ec4; }
+
+    .weather {
+      margin-top: 20px;
+      font-size: 18px;
+      animation: fadeIn 1s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    #developerCredit {
+      margin-top: 20px;
+      text-align: center;
+      color: #f1f1f1;
+      font-weight: bold;
+      font-size: 16px;
+      display: none;
+      animation: fadeIn 2s ease-in-out;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1 class="title">🌤️ Weather Now</h1>
+    <div class="muted">by Hayat's Developer</div>
+    <form id="searchForm" autocomplete="off">
+      <input id="locationInput" class="input" placeholder="Enter city (e.g., Lahore, London, New York)">
+      <button class="btn" type="submit">Search</button>
+    </form>
+    <div id="weatherResult" class="weather"></div>
+    <div id="developerCredit">Developed by Muhammad Shehroz Hayat</div>
+  </div>
+
+  <script>
+    const apiKey = "846bde8a01a249bca2151649252708";
+    const form = document.getElementById("searchForm");
+    const input = document.getElementById("locationInput");
+    const weatherResult = document.getElementById("weatherResult");
+    const devCredit = document.getElementById("developerCredit");
+
+    // Famous places background map
+    const places = {
+      lahore: "https://upload.wikimedia.org/wikipedia/commons/6/68/Badshahi_Mosque_in_Lahore.jpg",
+      london: "https://upload.wikimedia.org/wikipedia/commons/c/cd/Palace_of_Westminster_from_the_dome_on_Methodist_Central_Hall.jpg",
+      paris: "https://upload.wikimedia.org/wikipedia/commons/a/a8/Tour_Eiffel_Wikimedia_Commons.jpg",
+      newyork: "https://upload.wikimedia.org/wikipedia/commons/a/a1/Empire_State_Building_by_David_Shankbone_crop.jpg",
+      dubai: "https://upload.wikimedia.org/wikipedia/commons/9/93/Burj_Khalifa.jpg",
+      mumbai: "https://upload.wikimedia.org/wikipedia/commons/7/7e/Gateway_of_India_in_Mumbai_03-2016_img3.jpg"
+    };
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const city = input.value.trim();
+      if (!city) return;
+
+      try {
+        const res = await fetch(`https://api.weatherapi.com/v1/current.json?key=${apiKey}&q=${city}&aqi=yes`);
+        if (!res.ok) throw new Error("City not found");
+        const data = await res.json();
+
+        const temp = data.current.temp_c;
+        const wind = data.current.wind_kph;
+        const humidity = data.current.humidity;
+        const condition = data.current.condition.text;
+
+        weatherResult.innerHTML = `
+          🌍 Location: ${data.location.name}, ${data.location.country}<br>
+          🌡 Temperature: ${temp}°C<br>
+          💨 Wind: ${wind} kph<br>
+          💧 Humidity: ${humidity}%<br>
+          🌥 Condition: ${condition}
+        `;
+
+        // Change background to famous place if exists
+        const cityKey = city.toLowerCase().replace(/\s+/g, "");
+        if (places[cityKey]) {
+          document.body.style.backgroundImage = `url(${places[cityKey]})`;
+        } else {
+          document.body.style.backgroundImage = "linear-gradient(120deg, #2980b9, #6dd5fa, #ffffff)";
+        }
+
+        // Show developer credit
+        devCredit.style.display = "block";
+
+      } catch (error) {
+        weatherResult.innerHTML = "❌ Could not fetch weather. Try another city.";
+      }
+    });
+
+    // Floating glowing particles
+    function createParticle() {
+      const particle = document.createElement("div");
+      particle.classList.add("particle");
+      const size = Math.random() * 10 + 5;
+      particle.style.width = `${size}px`;
+      particle.style.height = `${size}px`;
+      particle.style.left = `${Math.random() * 100}vw`;
+      particle.style.animationDuration = `${Math.random() * 10 + 10}s`;
+      particle.style.background = `rgba(255, 255, 255, ${Math.random() * 0.5 + 0.2})`;
+      document.body.appendChild(particle);
+
+      setTimeout(() => { particle.remove(); }, 20000);
+    }
+    setInterval(createParticle, 400);
+  </script>
+</body>
+</html>
