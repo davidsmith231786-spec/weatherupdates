@@ -1,163 +1,287 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Weather App</title>
-  <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body {
-      font-family: Arial, sans-serif;
-      height: 100vh;
-      background: #1a1a2e;
-      color: white;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      flex-direction: column;
-      overflow: hidden;
-      transition: background-image 1s ease-in-out;
-      background-size: cover;
-      background-position: center;
-      position: relative;
-    }
-
-    /* Glowing particles */
-    .particle {
-      position: absolute;
-      bottom: -50px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.3);
-      animation: floatUp linear infinite;
-    }
-
-    @keyframes floatUp {
-      0% { transform: translateY(0) scale(0.5); opacity: 0; }
-      50% { opacity: 1; }
-      100% { transform: translateY(-110vh) scale(1); opacity: 0; }
-    }
-
-    .container {
-      background: rgba(0, 0, 0, 0.55);
-      padding: 20px;
-      border-radius: 12px;
-      text-align: center;
-      max-width: 400px;
-      width: 100%;
-      z-index: 1;
-    }
-
-    .title { font-size: 28px; margin-bottom: 10px; }
-    .muted { font-size: 14px; color: #bbb; margin-bottom: 20px; }
-    .input { padding: 10px; width: 70%; border-radius: 6px; border: none; }
-    .btn { padding: 10px 16px; margin-left: 6px; border: none; border-radius: 6px; cursor: pointer; background: #0077ff; color: white; font-weight: bold; }
-    .btn:hover { background: #005ec4; }
-
-    .weather {
-      margin-top: 20px;
-      font-size: 18px;
-      animation: fadeIn 1s ease-in-out;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    #developerCredit {
-      margin-top: 20px;
-      text-align: center;
-      color: #f1f1f1;
-      font-weight: bold;
-      font-size: 16px;
-      display: none;
-      animation: fadeIn 2s ease-in-out;
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Age Calculator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* Custom golden theme overrides */
+        body {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d1810 50%, #3d2817 100%);
+            min-height: 100vh;
+        }
+        
+        .glass-card {
+            background: rgba(255, 215, 0, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 215, 0, 0.3);
+        }
+        
+        .result-card {
+            background: rgba(255, 193, 7, 0.1);
+            border: 1px solid rgba(255, 193, 7, 0.4);
+        }
+        
+        .birthday-card {
+            background: rgba(255, 165, 0, 0.1);
+            border: 1px solid rgba(255, 165, 0, 0.4);
+        }
+        
+        input[type="date"]::-webkit-calendar-picker-indicator {
+            filter: invert(1);
+            cursor: pointer;
+        }
+    </style>
 </head>
-<body>
-  <div class="container">
-    <h1 class="title">🌤️ Weather Now</h1>
-    <div class="muted">by Hayat's Developer</div>
-    <form id="searchForm" autocomplete="off">
-      <input id="locationInput" class="input" placeholder="Enter city (e.g., Lahore, London, New York)">
-      <button class="btn" type="submit">Search</button>
-    </form>
-    <div id="weatherResult" class="weather"></div>
-    <div id="developerCredit">Developed by Muhammad Shehroz Hayat</div>
-  </div>
+<body class="text-white">
+    <div class="container mx-auto px-4 py-8 max-w-4xl">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-4xl md:text-5xl font-bold mb-4 bg-gradient-to-r from-yellow-400 via-yellow-500 to-yellow-600 bg-clip-text text-transparent">
+                <i class="fas fa-birthday-cake mr-3 text-yellow-400"></i>
+                Age Calculator
+            </h1>
+            <p class="text-gray-300 text-lg">Calculate your exact age and time until your next birthday</p>
+        </div>
 
-  <script>
-    const apiKey = "846bde8a01a249bca2151649252708";
-    const form = document.getElementById("searchForm");
-    const input = document.getElementById("locationInput");
-    const weatherResult = document.getElementById("weatherResult");
-    const devCredit = document.getElementById("developerCredit");
+        <!-- Input Section -->
+        <div class="glass-card rounded-2xl p-6 md:p-8 mb-8">
+            <div class="flex flex-col md:flex-row items-center gap-4">
+                <div class="flex-1 w-full">
+                    <label for="birthDate" class="block text-lg font-semibold mb-2 text-gray-200">
+                        <i class="fas fa-calendar-alt mr-2 text-yellow-400"></i>
+                        Select your birth date:
+                    </label>
+                    <input 
+                        type="date" 
+                        id="birthDate" 
+                        class="w-full p-4 rounded-lg bg-gray-800 border border-gray-600 text-white focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:outline-none transition-all duration-300"
+                        max=""
+                    >
+                </div>
+                <button 
+                    id="calculateBtn" 
+                    class="bg-gradient-to-r from-yellow-500 to-orange-600 hover:from-yellow-600 hover:to-orange-700 px-8 py-4 rounded-lg font-semibold text-white transition-all duration-300 transform hover:scale-105 shadow-lg"
+                >
+                    <i class="fas fa-calculator mr-2"></i>
+                    Calculate Age
+                </button>
+            </div>
+        </div>
 
-    // Famous places background map
-    const places = {
-      lahore: "https://upload.wikimedia.org/wikipedia/commons/6/68/Badshahi_Mosque_in_Lahore.jpg",
-      london: "https://upload.wikimedia.org/wikipedia/commons/c/cd/Palace_of_Westminster_from_the_dome_on_Methodist_Central_Hall.jpg",
-      paris: "https://upload.wikimedia.org/wikipedia/commons/a/a8/Tour_Eiffel_Wikimedia_Commons.jpg",
-      newyork: "https://upload.wikimedia.org/wikipedia/commons/a/a1/Empire_State_Building_by_David_Shankbone_crop.jpg",
-      dubai: "https://upload.wikimedia.org/wikipedia/commons/9/93/Burj_Khalifa.jpg",
-      mumbai: "https://upload.wikimedia.org/wikipedia/commons/7/7e/Gateway_of_India_in_Mumbai_03-2016_img3.jpg"
-    };
+        <!-- Results Section -->
+        <div id="results" class="hidden">
+            <!-- Current Age Display -->
+            <div class="result-card rounded-2xl p-6 md:p-8 mb-6">
+                <h2 class="text-2xl font-bold mb-6 text-center text-yellow-300">
+                    <i class="fas fa-user-clock mr-2"></i>
+                    You are:
+                </h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="text-center">
+                        <div id="years" class="text-4xl md:text-5xl font-bold text-yellow-400 mb-2">0</div>
+                        <div class="text-gray-300 text-lg">Years</div>
+                    </div>
+                    <div class="text-center">
+                        <div id="months" class="text-4xl md:text-5xl font-bold text-orange-400 mb-2">0</div>
+                        <div class="text-gray-300 text-lg">Months</div>
+                    </div>
+                    <div class="text-center">
+                        <div id="days" class="text-4xl md:text-5xl font-bold text-amber-400 mb-2">0</div>
+                        <div class="text-gray-300 text-lg">Days</div>
+                    </div>
+                </div>
+                
+                <!-- Total Days -->
+                <div class="mt-6 text-center p-4 bg-gray-800 rounded-lg">
+                    <p class="text-gray-300">Total age in days:</p>
+                    <p id="totalDays" class="text-2xl font-bold text-yellow-400">0 days</p>
+                </div>
+            </div>
 
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const city = input.value.trim();
-      if (!city) return;
+            <!-- Next Birthday Countdown -->
+            <div class="birthday-card rounded-2xl p-6 md:p-8">
+                <h2 class="text-2xl font-bold mb-6 text-center text-orange-300">
+                    <i class="fas fa-gift mr-2"></i>
+                    Time until next birthday:
+                </h2>
+                <div class="text-center">
+                    <div class="flex justify-center items-center gap-8 mb-4">
+                        <div>
+                            <div id="birthdayMonths" class="text-3xl md:text-4xl font-bold text-orange-400">0</div>
+                            <div class="text-gray-300">Months</div>
+                        </div>
+                        <div>
+                            <div id="birthdayDays" class="text-3xl md:text-4xl font-bold text-amber-400">0</div>
+                            <div class="text-gray-300">Days</div>
+                        </div>
+                    </div>
+                    <div id="birthdayMessage" class="text-lg text-gray-300 mt-4"></div>
+                </div>
+            </div>
+        </div>
 
-      try {
-        const res = await fetch(`https://api.weatherapi.com/v1/current.json?key=${apiKey}&q=${city}&aqi=yes`);
-        if (!res.ok) throw new Error("City not found");
-        const data = await res.json();
+        <!-- Error Message -->
+        <div id="errorMessage" class="hidden bg-red-900 border border-red-500 text-red-200 px-4 py-3 rounded-lg text-center">
+            <i class="fas fa-exclamation-triangle mr-2"></i>
+            <span id="errorText"></span>
+        </div>
 
-        const temp = data.current.temp_c;
-        const wind = data.current.wind_kph;
-        const humidity = data.current.humidity;
-        const condition = data.current.condition.text;
+        <!-- Developer Credit -->
+        <div class="text-center mt-8 pt-6 border-t border-gray-700">
+            <p class="text-gray-400 text-sm">
+                Developed by <span class="text-yellow-400 font-semibold">Muhammad Shehroz Hayat</span>
+            </p>
+        </div>
+    </div>
 
-        weatherResult.innerHTML = `
-          🌍 Location: ${data.location.name}, ${data.location.country}<br>
-          🌡 Temperature: ${temp}°C<br>
-          💨 Wind: ${wind} kph<br>
-          💧 Humidity: ${humidity}%<br>
-          🌥 Condition: ${condition}
-        `;
+    <script>
+        // Set maximum date to today
+        document.getElementById('birthDate').max = new Date().toISOString().split('T')[0];
 
-        // Change background to famous place if exists
-        const cityKey = city.toLowerCase().replace(/\s+/g, "");
-        if (places[cityKey]) {
-          document.body.style.backgroundImage = `url(${places[cityKey]})`;
-        } else {
-          document.body.style.backgroundImage = "linear-gradient(120deg, #2980b9, #6dd5fa, #ffffff)";
+        // Main calculation function
+        function calculateAge() {
+            const birthDateInput = document.getElementById('birthDate').value;
+            const errorDiv = document.getElementById('errorMessage');
+            const resultsDiv = document.getElementById('results');
+
+            // Hide previous results and errors
+            errorDiv.classList.add('hidden');
+            resultsDiv.classList.add('hidden');
+
+            // Validate input
+            if (!birthDateInput) {
+                showError('Please select your birth date.');
+                return;
+            }
+
+            const birthDate = new Date(birthDateInput + 'T00:00:00.000Z'); // Use UTC to avoid timezone issues
+            const today = new Date();
+            const currentDate = new Date(today.getFullYear(), today.getMonth(), today.getDate()); // Normalize to midnight
+
+            // Check if birth date is in the future
+            if (birthDate > currentDate) {
+                showError('Birth date cannot be in the future.');
+                return;
+            }
+
+            // Calculate age
+            const ageResult = calculateExactAge(birthDate, currentDate);
+            const totalDays = Math.floor((currentDate - birthDate) / (1000 * 60 * 60 * 24));
+            const nextBirthday = calculateNextBirthday(birthDate, currentDate);
+
+            // Display results
+            displayResults(ageResult, totalDays, nextBirthday);
+            resultsDiv.classList.remove('hidden');
         }
 
-        // Show developer credit
-        devCredit.style.display = "block";
+        // Calculate exact age in years, months, and days
+        function calculateExactAge(birthDate, currentDate) {
+            let years = currentDate.getFullYear() - birthDate.getFullYear();
+            let months = currentDate.getMonth() - birthDate.getMonth();
+            let days = currentDate.getDate() - birthDate.getDate();
 
-      } catch (error) {
-        weatherResult.innerHTML = "❌ Could not fetch weather. Try another city.";
-      }
-    });
+            // Adjust for negative days
+            if (days < 0) {
+                months--;
+                // Get the number of days in the previous month
+                const prevMonth = new Date(currentDate.getFullYear(), currentDate.getMonth(), 0);
+                days += prevMonth.getDate();
+            }
 
-    // Floating glowing particles
-    function createParticle() {
-      const particle = document.createElement("div");
-      particle.classList.add("particle");
-      const size = Math.random() * 10 + 5;
-      particle.style.width = `${size}px`;
-      particle.style.height = `${size}px`;
-      particle.style.left = `${Math.random() * 100}vw`;
-      particle.style.animationDuration = `${Math.random() * 10 + 10}s`;
-      particle.style.background = `rgba(255, 255, 255, ${Math.random() * 0.5 + 0.2})`;
-      document.body.appendChild(particle);
+            // Adjust for negative months
+            if (months < 0) {
+                years--;
+                months += 12;
+            }
 
-      setTimeout(() => { particle.remove(); }, 20000);
-    }
-    setInterval(createParticle, 400);
-  </script>
+            return { years, months, days };
+        }
+
+        // Calculate next birthday countdown
+        function calculateNextBirthday(birthDate, currentDate) {
+            const currentYear = currentDate.getFullYear();
+            let nextBirthday = new Date(currentYear, birthDate.getMonth(), birthDate.getDate());
+
+            // If birthday has passed this year, set it to next year
+            if (nextBirthday <= currentDate) {
+                nextBirthday = new Date(currentYear + 1, birthDate.getMonth(), birthDate.getDate());
+            }
+
+            // Check if today is the birthday
+            if (currentDate.getDate() === birthDate.getDate() && 
+                currentDate.getMonth() === birthDate.getMonth()) {
+                return { months: 0, days: 0, isToday: true };
+            }
+
+            // Calculate months and days until next birthday
+            let months = nextBirthday.getMonth() - currentDate.getMonth();
+            let days = nextBirthday.getDate() - currentDate.getDate();
+
+            if (days < 0) {
+                months--;
+                const prevMonth = new Date(nextBirthday.getFullYear(), nextBirthday.getMonth(), 0);
+                days += prevMonth.getDate();
+            }
+
+            if (months < 0) {
+                months += 12;
+            }
+
+            return { months, days, isToday: false, date: nextBirthday };
+        }
+
+        // Display the calculated results
+        function displayResults(age, totalDays, nextBirthday) {
+            document.getElementById('years').textContent = age.years;
+            document.getElementById('months').textContent = age.months;
+            document.getElementById('days').textContent = age.days;
+            document.getElementById('totalDays').textContent = `${totalDays.toLocaleString()} days`;
+
+            if (nextBirthday.isToday) {
+                document.getElementById('birthdayMonths').textContent = '🎉';
+                document.getElementById('birthdayDays').textContent = '🎂';
+                document.getElementById('birthdayMessage').textContent = 'Happy Birthday! 🎉';
+                document.getElementById('birthdayMessage').className = 'text-lg text-yellow-300 mt-4 font-bold';
+            } else {
+                document.getElementById('birthdayMonths').textContent = nextBirthday.months;
+                document.getElementById('birthdayDays').textContent = nextBirthday.days;
+                
+                const birthdayDate = nextBirthday.date.toLocaleDateString('en-US', {
+                    weekday: 'long',
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                });
+                document.getElementById('birthdayMessage').textContent = `Your next birthday is on ${birthdayDate}`;
+                document.getElementById('birthdayMessage').className = 'text-lg text-gray-300 mt-4';
+            }
+        }
+
+        // Show error message
+        function showError(message) {
+            document.getElementById('errorText').textContent = message;
+            document.getElementById('errorMessage').classList.remove('hidden');
+        }
+
+        // Event listeners
+        document.getElementById('calculateBtn').addEventListener('click', calculateAge);
+        
+        // Allow Enter key to trigger calculation
+        document.getElementById('birthDate').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                calculateAge();
+            }
+        });
+
+        // Auto-calculate when date is selected (optional)
+        document.getElementById('birthDate').addEventListener('change', function() {
+            if (this.value) {
+                calculateAge();
+            }
+        });
+    </script>
 </body>
 </html>
